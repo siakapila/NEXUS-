@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #fafaf6;
+  --bg-surface: #ffffff;
+  --bg-soft: #f4f7f2;
+  --border-subtle: rgba(180, 192, 178, 0.42);
+  --border-strong: rgba(148, 168, 152, 0.65);
+  --text-primary: #1a211d;
+  --text-secondary: #4e5b53;
+  --text-muted: #7c8a81;
+  --accent-green: #1f7a5c;
+  --accent-green-hover: #176249;
+}
+
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --font-sans: "Plus Jakarta Sans", "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Opening page gradient */
+.nexus-hero-bg {
+  background:
+    radial-gradient(ellipse 62% 68% at 10% 14%, rgba(246, 214, 102, 0.92) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 68% at 45% 88%, rgba(92, 168, 126, 0.85) 0%, transparent 62%),
+    radial-gradient(ellipse 58% 65% at 90% 20%, rgba(124, 184, 134, 0.82) 0%, transparent 62%),
+    radial-gradient(ellipse 42% 48% at 88% 88%, rgba(219, 146, 158, 0.48) 0%, transparent 60%),
+    linear-gradient(125deg, #ebd073 0%, #9ec896 48%, #5da17d 82%, #7da688 100%);
+}
+
+/* Workspace backdrop */
+.nexus-backdrop {
+  background-color: #fafaf6;
+  background-image:
+    radial-gradient(ellipse 50% 44% at 0% 0%, rgba(248, 216, 108, 0.2), transparent 60%),
+    radial-gradient(ellipse 50% 44% at 100% 0%, rgba(96, 184, 134, 0.17), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 50% 100%, rgba(235, 198, 112, 0.09), transparent 62%);
+}
+
+.nexus-panel {
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(208, 220, 208, 0.9);
+  box-shadow: 0 20px 50px rgba(24, 58, 44, 0.12);
+}
+
+.nexus-card {
+  background: #ffffff;
+  border: 1px solid rgba(214, 224, 214, 0.9);
+  box-shadow: 0 4px 20px rgba(24, 58, 44, 0.045);
+}
+
+.nexus-card-interactive {
+  background: #ffffff;
+  border: 1px solid rgba(214, 224, 214, 0.9);
+  box-shadow: 0 4px 20px rgba(24, 58, 44, 0.045);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.nexus-card-interactive:hover {
+  border-color: rgba(31, 122, 92, 0.45);
+  box-shadow: 0 10px 28px rgba(31, 122, 92, 0.11);
+  transform: translateY(-1px);
+}
+
+/* Markdown prose inside chat answers */
+.nexus-prose {
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: #242e28;
+}
+.nexus-prose p {
+  margin-bottom: 0.75rem;
+}
+.nexus-prose p:last-child {
+  margin-bottom: 0;
+}
+.nexus-prose ul,
+.nexus-prose ol {
+  margin: 0.5rem 0 0.75rem 1.25rem;
+}
+.nexus-prose ul {
+  list-style: disc;
+}
+.nexus-prose ol {
+  list-style: decimal;
+}
+.nexus-prose li {
+  margin-bottom: 0.35rem;
+}
+.nexus-prose strong {
+  color: #121a15;
+  font-weight: 600;
+}
+.nexus-prose blockquote {
+  border-left: 3px solid #1f7a5c;
+  background: #f3f9f5;
+  padding: 0.65rem 0.95rem;
+  margin: 0.75rem 0;
+  border-radius: 0 0.75rem 0.75rem 0;
+  color: #48584e;
+  font-size: 0.85rem;
+}
+.nexus-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: #edf5ef;
+  padding: 0.14rem 0.4rem;
+  border-radius: 0.35rem;
+  color: #16654a;
+}
+.nexus-prose pre {
+  background: #18211c;
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.nexus-prose pre code {
+  background: transparent;
+  padding: 0;
+  color: #f8fafc;
+}
+.nexus-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.84rem;
+}
+.nexus-prose th,
+.nexus-prose td {
+  border: 1px solid #d9e3da;
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+}
+.nexus-prose th {
+  background: #f3f8f4;
+  color: #1a211d;
+  font-weight: 600;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(112, 146, 124, 0.32);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(112, 146, 124, 0.55);
+}
+
+/* Micro-animations */
+@keyframes nexusFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nexusFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nexusPop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nexusFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(10px, -12px, 0) rotate(2deg);
+  }
+}
+
+@keyframes nexusFloatReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-12px, 10px, 0) rotate(-2deg);
+  }
+}
+
+.animate-fade-up {
+  animation: nexusFadeUp 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-fade-in {
+  animation: nexusFadeIn 240ms ease-out both;
+}
+.animate-pop {
+  animation: nexusPop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-float-slow {
+  animation: nexusFloat 14s ease-in-out infinite;
+}
+.animate-float-reverse {
+  animation: nexusFloatReverse 18s ease-in-out infinite;
+}
+.anim-delay-1 {
+  animation-delay: 80ms;
+}
+.anim-delay-2 {
+  animation-delay: 160ms;
+}
+.anim-delay-3 {
+  animation-delay: 240ms;
+}
+
+button,
+a {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-pop,
+  .animate-float-slow,
+  .animate-float-reverse {
+    animation: none !important;
+  }
+}
