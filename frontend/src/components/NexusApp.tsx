@@ -21,9 +21,10 @@ import { DocumentsView } from "./DocumentsView";
 import { EvaluationLabView } from "./EvaluationLabView";
 import { LandingPage } from "./LandingPage";
 import { OverviewView } from "./OverviewView";
+import { WelcomeGate } from "./WelcomeGate";
 import { CustomSelect } from "./ui/Dropdown";
 
-type ViewId = "home" | "documents" | "eval" | "overview" | "about";
+type ViewId = "welcome" | "home" | "documents" | "eval" | "overview" | "about";
 
 interface Toast {
   id: number;
@@ -32,7 +33,7 @@ interface Toast {
 }
 
 export function NexusApp() {
-  const [view, setView] = useState<ViewId>("home");
+  const [view, setView] = useState<ViewId>("welcome");
 
   const [booting, setBooting] = useState(true);
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
@@ -161,6 +162,16 @@ export function NexusApp() {
     }
   };
 
+  if (view === "welcome") {
+    return (
+      <WelcomeGate
+        stats={stats}
+        onDiveIn={() => setView("home")}
+        onLearnAbout={() => setView("about")}
+      />
+    );
+  }
+
   if (view === "home") {
     return (
       <>
@@ -173,6 +184,7 @@ export function NexusApp() {
           status={status}
           onSelectKb={(id) => setActiveKbId(id)}
           onOpenNewKb={() => setShowNewKbModal(true)}
+          onOpenWelcome={() => setView("welcome")}
           onError={onError}
           onEnter={(targetView, kbId) => {
             if (kbId) setActiveKbId(kbId);

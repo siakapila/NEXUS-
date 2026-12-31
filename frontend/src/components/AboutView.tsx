@@ -129,6 +129,61 @@ const EVAL_METRICS = [
   },
 ];
 
+const WHAT_IS_WHAT = [
+  {
+    term: "Knowledge Base",
+    plain: "A separate folder/collection of documents (e.g. HR Policies or ML Reports). Queries only search inside your active Knowledge Base.",
+  },
+  {
+    term: "Chunks",
+    plain: "Documents are split into overlapping ~1,000-character passages so NEXUS can pinpoint the exact paragraph and page that answers your question.",
+  },
+  {
+    term: "Top-K",
+    plain: "How many top-ranked chunks (3 to 15) are retrieved and fed into the answer engine. Higher Top-K gives broader context; lower Top-K is tighter and faster.",
+  },
+  {
+    term: "Document Scope (All docs)",
+    plain: "Click files in the Knowledge Base panel (or use the All docs dropdown) to restrict your question to specific documents.",
+  },
+  {
+    term: "Inline Citations [1]",
+    plain: "Every factual claim links back to a numbered source chunk. Click any [1] pill to read the exact passage, page number, and retrieval scores.",
+  },
+  {
+    term: "Cross-Encoder + MMR",
+    plain: "Powers Local AI: scores every sentence directly against your question, then uses Maximal Marginal Relevance to pick diverse, non-repeating points.",
+  },
+];
+
+const HOW_TO_OPERATE = [
+  {
+    step: "1",
+    title: "Choose or create a Knowledge Base",
+    detail: "Use the Knowledge Base dropdown in the top bar to pick an existing corpus or click + New Knowledge Base.",
+  },
+  {
+    step: "2",
+    title: "Upload your documents",
+    detail: "Click Upload & Manage Docs to drop PDF, DOCX, Markdown, HTML, TXT, CSV, or JSON files. Status switches from indexing to ready automatically.",
+  },
+  {
+    step: "3",
+    title: "Pick your retrieval settings",
+    detail: "Right on the Home page, click specific documents to filter scope, choose Top-K chunks, and select Hybrid + Rerank (recommended), Hybrid, Semantic, or BM25.",
+  },
+  {
+    step: "4",
+    title: "Choose Local AI, Cloud LLM, or Passages",
+    detail: "Use Local AI for instant zero-API summaries, Cloud LLM for deeper generative synthesis (when an API key is set), or Passages for raw text.",
+  },
+  {
+    step: "5",
+    title: "Verify citations & benchmark accuracy",
+    detail: "Click any [1] source pill to inspect the exact chunk and page. Open Metrics & Eval to benchmark Precision@K, Recall@K, nDCG@K, and MRR.",
+  },
+];
+
 export function AboutView({ onNavigate }: AboutViewProps) {
   return (
     <div className="h-full overflow-y-auto px-4 py-6 pb-16 sm:px-6 lg:px-10">
@@ -170,6 +225,44 @@ export function AboutView({ onNavigate }: AboutViewProps) {
             </div>
           </div>
         </section>
+
+        {/* What Is What (Terminology) & How to Operate */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <section className="nexus-card rounded-3xl p-6 lg:col-span-6">
+            <div className="mb-4 flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-emerald-600" />
+              <h2 className="text-lg font-bold text-slate-900">What Is What (Terminology)</h2>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {WHAT_IS_WHAT.map((item) => (
+                <div key={item.term} className="rounded-2xl border border-emerald-100 bg-[#f6f9f4] p-3.5">
+                  <div className="text-xs font-bold text-emerald-900">{item.term}</div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{item.plain}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="nexus-card rounded-3xl p-6 lg:col-span-6">
+            <div className="mb-4 flex items-center gap-2">
+              <Zap className="h-4 w-4 text-amber-600" />
+              <h2 className="text-lg font-bold text-slate-900">How to Operate NEXUS</h2>
+            </div>
+            <div className="space-y-2.5">
+              {HOW_TO_OPERATE.map((item) => (
+                <div key={item.step} className="flex items-start gap-3 rounded-2xl bg-[#f6f8f4] p-3.5">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-700 font-mono text-xs font-bold text-white">
+                    {item.step}
+                  </span>
+                  <div>
+                    <div className="text-xs font-bold text-slate-900">{item.title}</div>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{item.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
 
         {/* End-to-End Pipeline */}
         <section className="nexus-card rounded-3xl p-6 sm:p-7">
@@ -324,6 +417,24 @@ export function AboutView({ onNavigate }: AboutViewProps) {
             </div>
           </section>
         </div>
+
+        {/* Bottom Transition Banner: Move to Using It Right Away */}
+        <section className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm sm:flex-row">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">Ready to try NEXUS?</h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Jump straight into the live workspace to upload documents, select Top-K, and ask grounded questions.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate("home")}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#1f7a5c] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(31,122,92,0.3)] transition hover:bg-[#176249] cursor-pointer"
+          >
+            Move to Using It Right Away
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </section>
       </div>
     </div>
   );

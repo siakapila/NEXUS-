@@ -53,6 +53,7 @@ interface LandingPageProps {
   status: SystemStatus | null;
   onSelectKb: (kbId: string) => void;
   onOpenNewKb: () => void;
+  onOpenWelcome: () => void;
   onEnter: (view: "documents" | "overview" | "eval" | "about", kbId?: string) => void;
   onError: (msg: string) => void;
 }
@@ -98,6 +99,7 @@ export function LandingPage({
   status,
   onSelectKb,
   onOpenNewKb,
+  onOpenWelcome,
   onEnter,
   onError,
 }: LandingPageProps) {
@@ -277,7 +279,7 @@ export function LandingPage({
   };
 
   return (
-    <div className="nexus-hero-bg relative flex min-h-screen w-full flex-col overflow-x-hidden px-3 py-3 pb-12 sm:px-5 sm:py-4 lg:h-screen lg:overflow-hidden lg:px-8 lg:py-5 lg:pb-5">
+    <div className="nexus-hero-bg relative flex min-h-screen w-full flex-col overflow-x-hidden px-3 py-3 pb-16 sm:px-5 sm:py-4 lg:px-8 lg:py-5">
       {/* Background contour lines */}
       <svg
         className="animate-float-slow pointer-events-none absolute -left-24 -top-24 h-[420px] w-[420px] opacity-20"
@@ -300,10 +302,15 @@ export function LandingPage({
       {/* Top Navigation Bar: Workspace KB (Left) | Separate Advanced Views (Right) */}
       <header className="relative z-30 mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-white/30 bg-[#12261e]/42 px-3 py-2.5 backdrop-blur-md lg:mb-4 lg:rounded-full lg:px-4 lg:py-2">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 pl-1 sm:pl-2">
+          <button
+            type="button"
+            onClick={onOpenWelcome}
+            className="flex items-center gap-2 pl-1 text-left transition hover:opacity-85 cursor-pointer sm:pl-2"
+            title="Back to welcome screen"
+          >
             <span className="font-display text-base font-extrabold tracking-tight text-white sm:text-lg">NEXUS</span>
             <span className="hidden text-xs font-medium text-white/75 sm:inline">Document Intelligence</span>
-          </div>
+          </button>
           <div className="hidden h-4 w-px bg-white/25 sm:block" />
           <CustomSelect
             value={activeKb?.id || ""}
@@ -349,19 +356,11 @@ export function LandingPage({
             <BarChart3 className="h-3.5 w-3.5" />
             Overview
           </button>
-          <button
-            type="button"
-            onClick={() => onEnter("about", activeKb?.id)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/50 bg-amber-300/20 px-3.5 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-300/30 cursor-pointer"
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            About Project
-          </button>
         </nav>
       </header>
 
-      {/* Main 3-Column Full-Height Enterprise Dashboard */}
-      <div className="relative z-10 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
+      {/* Main 3-Column Full-Viewport Enterprise Dashboard */}
+      <div className="relative z-10 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:h-[calc(100vh-116px)] lg:grid-cols-12">
         {/* PANEL 1: Knowledge Base & Interactive Document Scope */}
         <section className="animate-fade-up anim-delay-1 order-2 flex min-h-0 flex-col rounded-[24px] bg-white/98 p-4 shadow-[0_24px_60px_rgba(20,54,40,0.18)] sm:rounded-[28px] sm:p-5 lg:order-1 lg:col-span-3">
           <div className="flex items-start justify-between gap-2">
@@ -1057,6 +1056,26 @@ export function LandingPage({
             </button>
           </div>
         </section>
+      </div>
+
+      {/* Bottom Scroll-Down Transition: Move to Learning About the Project */}
+      <div className="relative z-10 mt-6 flex flex-col items-center justify-between gap-4 rounded-[26px] border border-white/25 bg-[#12261e]/48 px-6 py-5 text-white shadow-[0_16px_40px_rgba(16,42,32,0.18)] backdrop-blur-md sm:flex-row">
+        <div>
+          <h3 className="font-display text-base font-bold text-white">Want to understand how NEXUS works?</h3>
+          <p className="mt-0.5 text-xs text-white/80">
+            Learn what Hybrid + Rerank, RRF, Semantic, BM25, Local AI, and Cloud LLM do — plus a complete guide on how
+            to operate every feature.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onEnter("about", activeKb?.id)}
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-amber-400 px-6 py-3 text-sm font-bold text-slate-900 shadow-[0_10px_24px_rgba(245,158,11,0.3)] transition hover:bg-amber-300 cursor-pointer"
+        >
+          <BookOpen className="h-4 w-4" />
+          Move to Learning About the Project
+          <ArrowRight className="h-4 w-4" />
+        </button>
       </div>
     </div>
   );
