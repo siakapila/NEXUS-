@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { api, formatBytes, formatMs, formatRelative } from "@/lib/api";
 import type { ChunkItem, DocumentItem, KnowledgeBase } from "@/lib/types";
+import { getFileIcon } from "./LandingPage";
 
 interface DocumentsViewProps {
   kb: KnowledgeBase | null;
@@ -34,7 +35,15 @@ export function DocumentsView({ kb, documents, loading, onRefresh, onError, onSu
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [busyDocId, setBusyDocId] = useState<string | null>(null);
+  const [docSearch, setDocSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "ready" | "processing" | "failed">("all");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const filteredDocs = documents.filter((d) => {
+    if (statusFilter !== "all" && d.status !== statusFilter) return false;
+    if (docSearch.trim() && !d.filename.toLowerCase().includes(docSearch.trim().toLowerCase())) return false;
+    return true;
+  });
 
   const [inspectDoc, setInspectDoc] = useState<DocumentItem | null>(null);
   const [chunks, setChunks] = useState<ChunkItem[]>([]);
@@ -195,12 +204,48 @@ export function DocumentsView({ kb, documents, loading, onRefresh, onError, onSu
             </div>
           </div>
 
+          {/* Search & Filter Bar */}
+          {documents.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="relative w-full sm:w-80">
+                <Search className="pointer-events-none absolute left-3.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                <input
+                  type="text"
+                  value={docSearch}
+                  onChange={(e) => setDocSearch(e.target.value)}
+                  placeholder="Search documents by filename..."
+                  className="w-full rounded-full border border-emerald-200 bg-white py-2 pl-9 pr-3.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center gap-1.5">
+                {(["all", "ready", "processing", "failed"] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold capitalize transition cursor-pointer ${
+                      statusFilter === st
+                        ? "bg-emerald-700 text-white"
+                        : "border border-emerald-200/70 bg-white text-slate-600 hover:bg-emerald-50"
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Documents List */}
           {documents.length === 0 ? (
             <div className="nexus-card rounded-3xl px-6 py-12 text-center">
               <FileText className="mx-auto h-8 w-8 text-emerald-200" />
               <p className="mt-3 text-sm font-semibold text-slate-700">No documents uploaded yet</p>
               <p className="mt-1 text-xs text-slate-500">Drop PDFs or Word documents above to build your index.</p>
+            </div>
+          ) : filteredDocs.length === 0 ? (
+            <div className="nexus-card rounded-3xl px-6 py-10 text-center text-xs text-slate-500">
+              No documents match your current search or status filter.
             </div>
           ) : (
             <div className="nexus-card overflow-hidden rounded-3xl">
@@ -218,8 +263,9 @@ export function DocumentsView({ kb, documents, loading, onRefresh, onError, onSu
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-emerald-100/70">
-                    {documents.map((doc) => {
+                    {filteredDocs.map((doc) => {
                       const selected = inspectDoc?.id === doc.id;
+                      const { Icon, color } = getFileIcon(doc.filename);
                       return (
                         <tr
                           key={doc.id}
@@ -227,7 +273,9 @@ export function DocumentsView({ kb, documents, loading, onRefresh, onError, onSu
                         >
                           <td className="px-5 py-3.5">
                             <div className="flex items-start gap-2.5">
-                              <FileText className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                              <div className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${color}`}>
+                                <Icon className="h-3.5 w-3.5" />
+                              </div>
                               <div className="min-w-0">
                                 <div className="max-w-xs truncate font-semibold text-slate-800" title={doc.filename}>
                                   {doc.filename}

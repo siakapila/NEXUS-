@@ -153,16 +153,41 @@ export function OverviewView({
         </div>
 
         {status && (
-          <div className="nexus-card rounded-3xl p-6">
-            <div className="mb-4 flex items-center justify-between">
+          <div className="nexus-card rounded-3xl p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Cpu className="h-4 w-4 text-emerald-500" />
-                <h2 className="text-sm font-bold text-slate-900">Active RAG Pipeline Configuration</h2>
+                <Cpu className="h-4 w-4 text-emerald-600" />
+                <h2 className="text-sm font-bold text-slate-900">Active RAG Pipeline</h2>
               </div>
               <span className="rounded-full bg-emerald-50 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-700">
                 {status.database}
               </span>
             </div>
+
+            {/* Compact Pipeline Visual */}
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#f6f8f4] p-3.5">
+              {[
+                { name: "Query", detail: "Natural language" },
+                { name: "Hybrid Search", detail: "BGE + BM25" },
+                { name: "RRF", detail: `k=${status.retrieval.rrf_k}` },
+                { name: "Reranker", detail: status.reranker.enabled ? "MiniLM-L-6" : "Off" },
+                { name: "Answer", detail: "Cited output" },
+              ].map((step, i, arr) => (
+                <React.Fragment key={step.name}>
+                  <div className="flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-white px-3 py-2">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 font-mono text-[10px] font-bold text-emerald-800">
+                      {i + 1}
+                    </span>
+                    <div>
+                      <div className="text-xs font-semibold text-slate-900">{step.name}</div>
+                      <div className="font-mono text-[10px] text-slate-400">{step.detail}</div>
+                    </div>
+                  </div>
+                  {i < arr.length - 1 && <ArrowRight className="h-3.5 w-3.5 shrink-0 text-emerald-500" />}
+                </React.Fragment>
+              ))}
+            </div>
+
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-2xl bg-[#f6f8f4] p-4">
                 <div className="font-mono text-[10px] font-semibold uppercase text-slate-400">Dense Embeddings</div>

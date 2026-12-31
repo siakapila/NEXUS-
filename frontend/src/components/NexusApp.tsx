@@ -40,6 +40,7 @@ export function NexusApp() {
   const [stats, setStats] = useState<SystemStats | null>(null);
   const [kbs, setKbs] = useState<KnowledgeBase[]>([]);
   const [activeKbId, setActiveKbId] = useState<string | null>(null);
+  const [handoffSessionId, setHandoffSessionId] = useState<string | null>(null);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [docsLoading, setDocsLoading] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -165,9 +166,16 @@ export function NexusApp() {
     return (
       <LandingPage
         kbs={kbs}
+        activeKbId={activeKbId}
+        documents={documents}
+        docsLoading={docsLoading}
         stats={stats}
-        onEnter={(targetView, kbId) => {
-          if (kbId) setActiveKbId(kbId);
+        status={status}
+        onSelectKb={(id) => setActiveKbId(id)}
+        onError={onError}
+        onEnter={(targetView, opts) => {
+          if (opts?.kbId) setActiveKbId(opts.kbId);
+          setHandoffSessionId(opts?.sessionId || null);
           setView(targetView);
         }}
       />
@@ -331,6 +339,7 @@ export function NexusApp() {
             kb={activeKb}
             documents={documents}
             status={status}
+            initialSessionId={handoffSessionId}
             onError={onError}
             onGoToDocs={() => setView("documents")}
           />

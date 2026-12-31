@@ -38,6 +38,7 @@ interface ChatViewProps {
   kb: KnowledgeBase | null;
   documents: DocumentItem[];
   status: SystemStatus | null;
+  initialSessionId?: string | null;
   onError: (msg: string) => void;
   onGoToDocs: () => void;
 }
@@ -55,7 +56,7 @@ const SUGGESTED_QUESTIONS = [
   "List any specific numbers, dates, or limits in these documents.",
 ];
 
-export function ChatView({ kb, documents, status, onError, onGoToDocs }: ChatViewProps) {
+export function ChatView({ kb, documents, status, initialSessionId, onError, onGoToDocs }: ChatViewProps) {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -102,6 +103,13 @@ export function ChatView({ kb, documents, status, onError, onGoToDocs }: ChatVie
     setShowDocFilter(false);
     if (kb) loadSessions();
   }, [kb, loadSessions]);
+
+  useEffect(() => {
+    if (initialSessionId && kb) {
+      openSession(initialSessionId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSessionId]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
