@@ -24,6 +24,12 @@ export default function RootLayout({
       </head>
       <body className="min-h-full nexus-backdrop text-[#1a211d] selection:bg-emerald-200 selection:text-emerald-950">
         {children}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed bottom-2.5 right-3.5 z-40 select-none rounded-full border border-white/30 bg-slate-900/25 px-3 py-1 font-display text-[11px] font-medium tracking-wide text-white/85 backdrop-blur-sm"
+        >
+          Sia Kapila
+        </div>
       </body>
     </html>
   );

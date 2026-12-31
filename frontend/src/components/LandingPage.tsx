@@ -277,7 +277,7 @@ export function LandingPage({
   };
 
   return (
-    <div className="nexus-hero-bg relative flex min-h-screen w-full flex-col overflow-x-hidden px-5 py-4 lg:h-screen lg:overflow-hidden lg:px-8 lg:py-5">
+    <div className="nexus-hero-bg relative flex min-h-screen w-full flex-col overflow-x-hidden px-3 py-3 pb-12 sm:px-5 sm:py-4 lg:h-screen lg:overflow-hidden lg:px-8 lg:py-5 lg:pb-5">
       {/* Background contour lines */}
       <svg
         className="animate-float-slow pointer-events-none absolute -left-24 -top-24 h-[420px] w-[420px] opacity-20"
@@ -298,10 +298,10 @@ export function LandingPage({
       </svg>
 
       {/* Top Navigation Bar: Workspace KB (Left) | Separate Advanced Views (Right) */}
-      <header className="relative z-30 mb-4 flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-full border border-white/30 bg-[#12261e]/42 px-4 py-2 backdrop-blur-md">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 pl-2">
-            <span className="font-display text-lg font-extrabold tracking-tight text-white">NEXUS</span>
+      <header className="relative z-30 mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-white/30 bg-[#12261e]/42 px-3 py-2.5 backdrop-blur-md lg:mb-4 lg:rounded-full lg:px-4 lg:py-2">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 pl-1 sm:pl-2">
+            <span className="font-display text-base font-extrabold tracking-tight text-white sm:text-lg">NEXUS</span>
             <span className="hidden text-xs font-medium text-white/75 sm:inline">Document Intelligence</span>
           </div>
           <div className="hidden h-4 w-px bg-white/25 sm:block" />
@@ -309,7 +309,7 @@ export function LandingPage({
             value={activeKb?.id || ""}
             placeholder="Select Knowledge Base"
             icon={<Database className="h-3.5 w-3.5 text-emerald-600" />}
-            widthClass="w-72"
+            widthClass="w-64 sm:w-72"
             options={kbs.map((k) => ({
               value: k.id,
               label: k.name,
@@ -355,7 +355,7 @@ export function LandingPage({
       {/* Main 3-Column Full-Height Enterprise Dashboard */}
       <div className="relative z-10 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
         {/* PANEL 1: Knowledge Base & Interactive Document Scope */}
-        <section className="animate-fade-up anim-delay-1 flex min-h-0 flex-col rounded-[28px] bg-white/98 p-5 shadow-[0_24px_60px_rgba(20,54,40,0.18)] lg:col-span-3">
+        <section className="animate-fade-up anim-delay-1 order-2 flex min-h-0 flex-col rounded-[24px] bg-white/98 p-4 shadow-[0_24px_60px_rgba(20,54,40,0.18)] sm:rounded-[28px] sm:p-5 lg:order-1 lg:col-span-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="text-base font-bold text-slate-900">Knowledge Base</h2>
@@ -415,7 +415,7 @@ export function LandingPage({
           </div>
 
           {/* Document List (Clickable to select scope) */}
-          <div className="mt-3.5 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+          <div className="mt-3.5 max-h-[320px] min-h-0 flex-1 space-y-2 overflow-y-auto pr-1 lg:max-h-none">
             {docsLoading ? (
               <div className="flex items-center justify-center py-12 text-xs text-slate-400">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin text-emerald-600" />
@@ -499,7 +499,7 @@ export function LandingPage({
         </section>
 
         {/* PANEL 2: Full-Featured Ask NEXUS Chat (Right on Home!) */}
-        <section className="animate-fade-up anim-delay-2 flex min-h-0 flex-col rounded-[28px] bg-white/98 p-5 shadow-[0_24px_60px_rgba(20,54,40,0.2)] lg:col-span-6">
+        <section className="animate-fade-up anim-delay-2 order-1 flex min-h-[480px] flex-col rounded-[24px] bg-white/98 p-4 shadow-[0_24px_60px_rgba(20,54,40,0.2)] sm:rounded-[28px] sm:p-5 lg:order-2 lg:col-span-6 lg:min-h-0">
           {/* Chat Header + Complete Controls Bar */}
           <div className="relative z-20 space-y-2.5 border-b border-emerald-100 pb-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -961,7 +961,7 @@ export function LandingPage({
         </section>
 
         {/* PANEL 3: High-Contrast System Overview & Pipeline Visual */}
-        <section className="animate-fade-up anim-delay-3 flex min-h-0 flex-col justify-between gap-4 overflow-y-auto rounded-[28px] border border-white/25 bg-[#12261e]/48 p-5 text-white shadow-[0_24px_60px_rgba(16,42,32,0.22)] backdrop-blur-md lg:col-span-3">
+        <section className="animate-fade-up anim-delay-3 order-3 flex min-h-0 flex-col justify-between gap-4 overflow-y-auto rounded-[24px] border border-white/25 bg-[#12261e]/48 p-4 text-white shadow-[0_24px_60px_rgba(16,42,32,0.22)] backdrop-blur-md sm:rounded-[28px] sm:p-5 lg:col-span-3">
           <div className="space-y-4">
             <div>
               <h2 className="text-base font-bold text-white">System Overview</h2>

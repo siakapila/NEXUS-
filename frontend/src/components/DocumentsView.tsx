@@ -367,9 +367,9 @@ export function DocumentsView({ kb, documents, loading, onRefresh, onError, onSu
         </div>
       </div>
 
-      {/* Right Chunk Explorer Drawer */}
+      {/* Right Chunk Explorer Drawer (full-screen overlay on mobile, docked drawer on desktop) */}
       {inspectDoc && (
-        <aside className="flex w-full max-w-md flex-col border-l border-emerald-100 bg-white lg:w-[440px]">
+        <aside className="fixed inset-0 z-40 flex w-full flex-col border-l border-emerald-100 bg-white lg:static lg:z-auto lg:max-w-md lg:w-[440px]">
           <div className="flex items-center justify-between border-b border-emerald-100 px-5 py-4">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-600">
