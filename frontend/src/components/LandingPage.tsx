@@ -53,7 +53,7 @@ interface LandingPageProps {
   status: SystemStatus | null;
   onSelectKb: (kbId: string) => void;
   onOpenNewKb: () => void;
-  onEnter: (view: "documents" | "overview" | "eval", kbId?: string) => void;
+  onEnter: (view: "documents" | "overview" | "eval" | "about", kbId?: string) => void;
   onError: (msg: string) => void;
 }
 
@@ -348,6 +348,14 @@ export function LandingPage({
           >
             <BarChart3 className="h-3.5 w-3.5" />
             Overview
+          </button>
+          <button
+            type="button"
+            onClick={() => onEnter("about", activeKb?.id)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/50 bg-amber-300/20 px-3.5 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-300/30 cursor-pointer"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            About Project
           </button>
         </nav>
       </header>

@@ -26,7 +26,7 @@ export default function RootLayout({
         {children}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed bottom-2.5 right-3.5 z-40 select-none rounded-full border border-white/30 bg-slate-900/25 px-3 py-1 font-display text-[11px] font-medium tracking-wide text-white/85 backdrop-blur-sm"
+          className="pointer-events-none fixed bottom-3 right-4 z-40 select-none rounded-full border border-white/35 bg-[#12261e]/55 px-4 py-1.5 font-display text-sm font-semibold tracking-wide text-white/95 shadow-md backdrop-blur-md"
         >
           Sia Kapila
         </div>

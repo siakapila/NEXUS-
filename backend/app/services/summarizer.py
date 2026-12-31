@@ -1,12 +1,12 @@
 """Local extractive answer synthesizer using Cross-Encoder scoring + Maximal Marginal Relevance (MMR).
 
 Runs 100% locally on CPU with zero external LLM API calls and zero hallucinations:
-  1. Splits retrieved chunks into clean, self-contained sentences.
-  2. Scores each sentence against the user's question with the cross-encoder reranker
-     (or bi-encoder cosine similarity if the reranker is disabled).
+  1. Splits retrieved chunks into clean, readable sentences (handling PDF wraps and bullet lists).
+  2. Scores every candidate sentence against the user's question using the cross-encoder reranker
+     blended with a light lexical query-term overlap boost.
   3. Embeds candidate sentences and selects a diverse, non-redundant set via MMR:
        MMR(s) = lambda * rel(s, q) - (1 - lambda) * max_{t in S} sim(s, t)
-  4. Formats a concise lead answer + supporting bullet points with exact inline [i] citations.
+  4. Formats a clear direct-answer lead followed by concise supporting points with inline [i] citations.
 """
 from __future__ import annotations
 
@@ -16,18 +16,20 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from app.services.bm25 import tokenize
 from app.services.embeddings import get_embedder
 from app.services.reranker import get_reranker
 
-# Split on sentence-ending punctuation followed by whitespace, or on newlines/bullets.
 _SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(\"'`])|\n+")
-_BULLET_PREFIX_RE = re.compile(r"^\s*(?:[-*•]+|\d+[.)])\s+")
+_BULLET_PREFIX_RE = re.compile(r"^\s*(?:[-*•–—]+|\d+[.)])\s+")
+_HEADING_PREFIX_RE = re.compile(r"^\s*#{1,6}\s+")
+_PAGE_NOISE_RE = re.compile(r"^page\s+\d+(?:\s+of\s+\d+)?\.?$", re.I)
 
 
 @dataclass
 class _Candidate:
     text: str
-    source_index: int  # 1-based citation index
+    source_index: int
     filename: str
     page_number: int
     order: int
@@ -35,20 +37,37 @@ class _Candidate:
 
 
 def split_sentences(text: str) -> list[str]:
-    """Split a chunk into readable, standalone sentences while discarding tiny fragments."""
+    """Split a chunk into readable, standalone sentences while discarding noise/headers."""
     raw_parts = _SENT_SPLIT_RE.split(text.strip())
     sentences: list[str] = []
+    seen_norm: set[str] = set()
     for part in raw_parts:
-        s = _BULLET_PREFIX_RE.sub("", part).strip()
+        s = _HEADING_PREFIX_RE.sub("", part)
+        s = _BULLET_PREFIX_RE.sub("", s).strip()
         s = re.sub(r"\s+", " ", s)
-        # Skip short headings / page numbers / noise
-        if len(s) < 28 or len(s.split()) < 5:
+        s = re.sub(r"\s+([.,;:!?])", r"\1", s)
+        if len(s) < 28 or len(s.split()) < 5 or _PAGE_NOISE_RE.match(s):
             continue
-        # Ensure clean terminal punctuation
+        # Capitalize leading letter if it started mid-list
+        if s[0].islower():
+            s = s[0].upper() + s[1:]
         if s[-1] not in ".!?":
             s = s + "."
+        norm = re.sub(r"[^a-z0-9]+", "", s.lower())
+        if norm in seen_norm:
+            continue
+        seen_norm.add(norm)
         sentences.append(s)
     return sentences
+
+
+def _lexical_overlap(query_tokens: set[str], sentence: str) -> float:
+    if not query_tokens:
+        return 0.0
+    sent_tokens = set(tokenize(sentence))
+    if not sent_tokens:
+        return 0.0
+    return len(query_tokens & sent_tokens) / len(query_tokens)
 
 
 def select_mmr(
@@ -56,15 +75,14 @@ def select_mmr(
     embeddings: np.ndarray,
     max_sentences: int = 5,
     lambda_param: float = 0.72,
-    min_relevance: float = 0.15,
-    max_redundancy: float = 0.88,
+    min_relevance: float = 0.12,
+    max_redundancy: float = 0.85,
 ) -> list[int]:
     """Select diverse, high-relevance sentence indices using Maximal Marginal Relevance."""
     n = len(relevance)
     if n == 0:
         return []
 
-    # Normalize relevance to [0, 1] for stable combination with cosine similarity.
     r_min, r_max = float(relevance.min()), float(relevance.max())
     rel_norm = (relevance - r_min) / (r_max - r_min) if r_max > r_min else np.ones(n, dtype=np.float32)
 
@@ -116,13 +134,11 @@ def synthesize_local_answer(
                 )
             )
 
-    # Fallback if chunks have no standard multi-word sentences (e.g., short tabular snippets)
     if not candidates:
         c0 = chunks[0]
-        excerpt = c0["content"].strip().replace("\n", " ")[:360]
+        excerpt = re.sub(r"\s+", " ", c0["content"].strip())[:380]
         return (f"{excerpt} [1]", [1], (time.perf_counter() - t0) * 1000)
 
-    # Cap candidate pool for crisp <300ms CPU latency
     candidates = candidates[:48]
     texts = [c.text for c in candidates]
 
@@ -131,31 +147,36 @@ def synthesize_local_answer(
 
     reranker = get_reranker()
     if reranker is not None:
-        rel_scores = np.asarray(reranker.score(question, texts), dtype=np.float32)
+        neural_scores = np.asarray(reranker.score(question, texts), dtype=np.float32)
     else:
         q_emb = embedder.embed_query(question)
-        rel_scores = np.clip(sent_embs @ q_emb, 0.0, 1.0).astype(np.float32)
+        neural_scores = np.clip(sent_embs @ q_emb, 0.0, 1.0).astype(np.float32)
 
-    for c, sc in zip(candidates, rel_scores):
+    q_tokens = set(tokenize(question))
+    lex_scores = np.asarray([_lexical_overlap(q_tokens, t) for t in texts], dtype=np.float32)
+    # Blend cross-encoder relevance (85%) with exact query-term coverage (15%) for sharper answers.
+    blended = 0.85 * neural_scores + 0.15 * lex_scores
+
+    for c, sc in zip(candidates, blended):
         c.relevance = float(sc)
 
     chosen_idx = select_mmr(
-        rel_scores,
+        blended,
         sent_embs,
         max_sentences=min(max_sentences, len(candidates)),
         lambda_param=lambda_param,
     )
     if not chosen_idx:
-        chosen_idx = [int(np.argmax(rel_scores))]
+        chosen_idx = [int(np.argmax(blended))]
 
     chosen = [candidates[i] for i in chosen_idx]
-    # Keep the highest-relevance sentence as the direct lead answer, then order supporting points cleanly.
     lead = chosen[0]
     supporting = sorted(chosen[1:], key=lambda c: (c.source_index, c.order))
 
     lines: list[str] = [f"{lead.text} [{lead.source_index}]"]
     if supporting:
         lines.append("")
+        lines.append("**Key supporting details:**")
         for s in supporting:
             lines.append(f"- {s.text} [{s.source_index}]")
 

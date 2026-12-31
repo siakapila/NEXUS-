@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
   BarChart3,
+  BookOpen,
   CheckCircle2,
   Database,
   FileText,
@@ -15,13 +16,14 @@ import {
 } from "lucide-react";
 import { api, API_BASE } from "@/lib/api";
 import type { DocumentItem, KnowledgeBase, SystemStats, SystemStatus } from "@/lib/types";
+import { AboutView } from "./AboutView";
 import { DocumentsView } from "./DocumentsView";
 import { EvaluationLabView } from "./EvaluationLabView";
 import { LandingPage } from "./LandingPage";
 import { OverviewView } from "./OverviewView";
 import { CustomSelect } from "./ui/Dropdown";
 
-type ViewId = "home" | "documents" | "eval" | "overview";
+type ViewId = "home" | "documents" | "eval" | "overview" | "about";
 
 interface Toast {
   id: number;
@@ -302,6 +304,18 @@ export function NexusApp() {
                 </span>
               )}
             </button>
+            <button
+              type="button"
+              onClick={() => setView("about")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                view === "about"
+                  ? "bg-amber-400 text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:bg-amber-50 hover:text-slate-900"
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              About Project
+            </button>
           </nav>
         </div>
 
@@ -384,6 +398,8 @@ export function NexusApp() {
             onUpdateKb={handleUpdateKb}
             onDeleteKb={handleDeleteKb}
           />
+        ) : view === "about" ? (
+          <AboutView onNavigate={(target) => setView(target)} />
         ) : view === "documents" ? (
           <DocumentsView
             kb={activeKb}
