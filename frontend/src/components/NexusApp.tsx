@@ -10,20 +10,18 @@ import {
   FlaskConical,
   Home,
   Loader2,
-  MessageSquare,
   Plus,
   X,
 } from "lucide-react";
 import { api, API_BASE } from "@/lib/api";
 import type { DocumentItem, KnowledgeBase, SystemStats, SystemStatus } from "@/lib/types";
-import { ChatView } from "./ChatView";
 import { DocumentsView } from "./DocumentsView";
 import { EvaluationLabView } from "./EvaluationLabView";
 import { LandingPage } from "./LandingPage";
 import { OverviewView } from "./OverviewView";
 import { CustomSelect } from "./ui/Dropdown";
 
-type ViewId = "home" | "chat" | "documents" | "eval" | "overview";
+type ViewId = "home" | "documents" | "eval" | "overview";
 
 interface Toast {
   id: number;
@@ -40,7 +38,6 @@ export function NexusApp() {
   const [stats, setStats] = useState<SystemStats | null>(null);
   const [kbs, setKbs] = useState<KnowledgeBase[]>([]);
   const [activeKbId, setActiveKbId] = useState<string | null>(null);
-  const [handoffSessionId, setHandoffSessionId] = useState<string | null>(null);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [docsLoading, setDocsLoading] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -164,21 +161,85 @@ export function NexusApp() {
 
   if (view === "home") {
     return (
-      <LandingPage
-        kbs={kbs}
-        activeKbId={activeKbId}
-        documents={documents}
-        docsLoading={docsLoading}
-        stats={stats}
-        status={status}
-        onSelectKb={(id) => setActiveKbId(id)}
-        onError={onError}
-        onEnter={(targetView, opts) => {
-          if (opts?.kbId) setActiveKbId(opts.kbId);
-          setHandoffSessionId(opts?.sessionId || null);
-          setView(targetView);
-        }}
-      />
+      <>
+        <LandingPage
+          kbs={kbs}
+          activeKbId={activeKbId}
+          documents={documents}
+          docsLoading={docsLoading}
+          stats={stats}
+          status={status}
+          onSelectKb={(id) => setActiveKbId(id)}
+          onOpenNewKb={() => setShowNewKbModal(true)}
+          onError={onError}
+          onEnter={(targetView, kbId) => {
+            if (kbId) setActiveKbId(kbId);
+            setView(targetView);
+          }}
+        />
+        {showNewKbModal && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-4 backdrop-blur-xs"
+            onClick={() => setShowNewKbModal(false)}
+          >
+            <div
+              className="w-full max-w-md rounded-3xl border border-emerald-100 bg-white p-6 shadow-[0_24px_60px_rgba(24,58,44,0.2)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold text-slate-900">New Knowledge Base</h3>
+                <button
+                  onClick={() => setShowNewKbModal(false)}
+                  className="rounded-full p-1 text-slate-400 hover:bg-emerald-50 hover:text-slate-700 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <form onSubmit={handleQuickCreateSubmit} className="mt-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">Name</label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={200}
+                    value={newKbName}
+                    onChange={(e) => setNewKbName(e.target.value)}
+                    placeholder="e.g. ML Project Reports"
+                    className="mt-1.5 w-full rounded-xl border border-emerald-200 bg-[#f6f8f4] px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">Description</label>
+                  <textarea
+                    rows={3}
+                    maxLength={2000}
+                    value={newKbDesc}
+                    onChange={(e) => setNewKbDesc(e.target.value)}
+                    placeholder="Optional description"
+                    className="mt-1.5 w-full rounded-xl border border-emerald-200 bg-[#f6f8f4] px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowNewKbModal(false)}
+                    className="rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creatingKb || !newKbName.trim()}
+                    className="rounded-full bg-[#1f7a5c] px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#176249] disabled:opacity-50 cursor-pointer"
+                  >
+                    {creatingKb ? "Creating..." : "Create"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </>
     );
   }
 
@@ -220,18 +281,6 @@ export function NexusApp() {
           <div className="hidden h-5 w-px bg-emerald-100 sm:block" />
 
           <nav className="flex items-center gap-1.5" aria-label="Workspace">
-            <button
-              type="button"
-              onClick={() => setView("chat")}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                view === "chat"
-                  ? "bg-[#1f7a5c] text-white shadow-[0_6px_16px_rgba(31,122,92,0.32)]"
-                  : "text-slate-600 hover:bg-emerald-50 hover:text-slate-900"
-              }`}
-            >
-              <MessageSquare className="h-3.5 w-3.5" />
-              Chat
-            </button>
             <button
               type="button"
               onClick={() => setView("documents")}
@@ -328,20 +377,12 @@ export function NexusApp() {
             status={status}
             onSelectKb={(id, goTo) => {
               setActiveKbId(id);
-              if (goTo) setView(goTo);
+              if (goTo === "chat") setView("home");
+              else if (goTo) setView(goTo);
             }}
             onCreateKb={handleCreateKb}
             onUpdateKb={handleUpdateKb}
             onDeleteKb={handleDeleteKb}
-          />
-        ) : view === "chat" ? (
-          <ChatView
-            kb={activeKb}
-            documents={documents}
-            status={status}
-            initialSessionId={handoffSessionId}
-            onError={onError}
-            onGoToDocs={() => setView("documents")}
           />
         ) : view === "documents" ? (
           <DocumentsView
