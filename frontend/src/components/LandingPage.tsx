@@ -137,7 +137,7 @@ export function LandingPage({
   const [streamSources, setStreamSources] = useState<Citation[]>([]);
   const [expandedCite, setExpandedCite] = useState<{ msgId: string; cite: Citation } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
 
   const loadSessions = useCallback(async () => {
     if (!activeKb) return;
@@ -160,8 +160,10 @@ export function LandingPage({
   }, [activeKb?.id, loadSessions]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, streamText]);
+    if (messages.length === 0 && !streaming) return;
+    const el = chatScrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, streamText, streaming]);
 
   const toggleDocScope = (docId: string) => {
     setSelectedDocIds((prev) => (prev.includes(docId) ? prev.filter((id) => id !== docId) : [...prev, docId]));
@@ -296,7 +298,7 @@ export function LandingPage({
       </svg>
 
       {/* Top Navigation Bar: Workspace KB (Left) | Separate Advanced Views (Right) */}
-      <header className="relative z-30 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/30 bg-[#12261e]/38 px-4 py-2 backdrop-blur-md">
+      <header className="relative z-30 mb-4 flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-full border border-white/30 bg-[#12261e]/42 px-4 py-2 backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 pl-2">
             <span className="font-display text-lg font-extrabold tracking-tight text-white">NEXUS</span>
@@ -712,7 +714,7 @@ export function LandingPage({
           </div>
 
           {/* Multi-turn Conversation Stream */}
-          <div className="mt-3.5 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+          <div ref={chatScrollRef} className="mt-3.5 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
             {loadingSession ? (
               <div className="flex items-center justify-center py-16 text-xs text-slate-400">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin text-emerald-600" />
@@ -912,7 +914,6 @@ export function LandingPage({
                 )}
               </>
             )}
-            <div ref={endRef} />
           </div>
 
           {/* Question Composer */}
